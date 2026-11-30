@@ -368,6 +368,12 @@
     .cast-card { display: grid; grid-template-columns: 116px 1fr; gap: 20px; align-items: start; }
     .cast-ph { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--bg); }
     .cast-ph img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, center); scale: var(--zoom, 1); display: block; filter: brightness(0.95) saturate(0.95); }
+    .cast-links { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .cast-links a {
+      font-family: var(--font); font-weight: 300; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: lowercase;
+      color: var(--c70); text-decoration: none; border-bottom: 1px solid var(--rose-ln); padding: 4px 0 3px; transition: color 0.3s, border-color 0.3s;
+    }
+    .cast-links a:hover, .cast-links a:focus-visible { color: var(--rose); border-color: var(--rose); }
     .cast-name { font-family: var(--font); font-weight: 300; font-size: 1.7rem; color: var(--cream); line-height: 1.1; }
     .cast-by { font-family: var(--font); font-weight: 300; font-size: 0.6rem; letter-spacing: 0.22em; text-transform: lowercase; color: var(--rose); margin: 8px 0 12px; }
     .cast-line { font-family: var(--font); font-weight: 300; font-size: 0.9rem; line-height: 1.7; color: var(--c70); }
@@ -702,11 +708,11 @@
         <p class="section-label">the two of them</p>
         <div class="cast-cards">
           <div class="cast-card">
-            <div class="cast-ph"><img src="stills/06-milo-menu.jpg" alt="Milo" loading="lazy" style="--pos: 40% 60%; --zoom: 1.14"></div>
+            <div class="cast-side"><div class="cast-ph"><img src="stills/06-milo-menu.jpg" alt="Milo" loading="lazy" style="--pos: 40% 60%; --zoom: 1.14"></div><p class="cast-links"><a href="https://www.instagram.com/its.mickeysingh/" target="_blank" rel="noopener" aria-label="Mickey Singh on Instagram">instagram</a><a href="https://www.imdb.com/name/nm12288923/" target="_blank" rel="noopener" aria-label="Mickey Singh on IMDb">imdb</a></p></div>
             <div><p class="cast-name">Milo</p><p class="cast-by">played by mickey singh</p><p class="cast-line">Thorough and intentional. Plans the perfect night out and quietly watches to see if it lands.</p></div>
           </div>
           <div class="cast-card">
-            <div class="cast-ph"><img src="stills/08-lex-listening.jpg" alt="Lex" loading="lazy" style="--pos: 61% center"></div>
+            <div class="cast-side"><div class="cast-ph"><img src="stills/08-lex-listening.jpg" alt="Lex" loading="lazy" style="--pos: 61% center"></div><p class="cast-links"><a href="https://www.instagram.com/chrisbencomo/" target="_blank" rel="noopener" aria-label="Christopher Bencomo on Instagram">instagram</a><a href="https://www.imdb.com/name/nm3703126/" target="_blank" rel="noopener" aria-label="Christopher Bencomo on IMDb">imdb</a></p></div>
             <div><p class="cast-name">Lex</p><p class="cast-by">played by christopher bencomo</p><p class="cast-line">Charming, but guarded. He lets you in a little at a time, a joke here, a small admission there, but never all the way.</p></div>
           </div>
         </div>
