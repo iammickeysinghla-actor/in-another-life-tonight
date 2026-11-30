@@ -1,11 +1,14 @@
 name: Launch the new site
 
 # Merges the finished site (branch: trailer-revamp) into main, which is what inanotherlifetonight.com is built from.
-# Scheduled for Tuesday Dec 1, 2026 at 7:35am Pacific (15:35 UTC, Pacific Standard Time).
-# GitHub can start scheduled jobs several minutes late, so this is set a little early.
+# Scheduled for Tuesday Dec 1, 2026, just before 9am Pacific (Pacific Standard Time = UTC-8).
+# GitHub can start scheduled jobs late or skip one, so it tries at 8:35, 8:43 and 8:51am PT.
+# Running it again after a successful launch changes nothing.
 on:
   schedule:
-    - cron: '35 15 1 12 *'
+    - cron: '35 16 1 12 *'
+    - cron: '43 16 1 12 *'
+    - cron: '51 16 1 12 *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -16,6 +19,10 @@ on:
 permissions:
   contents: write
   pages: write
+
+concurrency:
+  group: launch
+  cancel-in-progress: false
 
 jobs:
   launch:
