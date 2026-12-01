@@ -253,6 +253,7 @@
     .hero-loop { object-fit: cover; object-position: 50% 30%; opacity: 0; filter: brightness(1.06) saturate(1.04); transition: opacity 1.4s ease; animation: slowZoom 28s ease-in-out infinite alternate; }
     @media (min-width: 761px) and (min-aspect-ratio: 1/1) { .hero-loop { display: block; } }
     .hero.loop-on .hero-loop { opacity: 1; }
+    .hero-loop[hidden] { display: none !important; }
     .hero.loop-on .hero-bg { opacity: 0; transition: opacity 1.4s ease; }
     .player-close, .end-actions button {
       background: none; border: 0; cursor: pointer; font-family: var(--font); font-weight: 300; text-transform: lowercase;
@@ -634,6 +635,7 @@
   <section class="hero">
     <img class="hero-bg" src="stills/19-hero.jpg" alt="">
     <video class="hero-loop" id="heroLoop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <img class="hero-loop" id="heroLoopImg" alt="" aria-hidden="true" hidden>
     <div class="hero-overlay"></div>
 
     <p class="hero-by">a film by <b>mickey singh</b></p>
@@ -1068,14 +1070,32 @@
       const ok = !matchMedia('(prefers-reduced-motion: reduce)').matches
         && !(navigator.connection && navigator.connection.saveData);
       if (!ok || !loopVid) return;
-      loopVid.addEventListener('canplay', () => {
+      // some phone browsers refuse to autoplay video (Low Power Mode, strict browser settings):
+      // there the same loop plays as an animated image instead
+      const still = document.getElementById('heroLoopImg');
+      let waiting = null;
+      const useImage = () => {
+        if (wide || !still || !loopVid.paused || still.getAttribute('src')) return;
+        still.onload = () => {
+          if (!loopVid.paused) return;
+          loopVid.hidden = true; still.hidden = false; heroEl.classList.add('loop-on');
+        };
+        still.src = 'media/hero-loop-m.webp';
+      };
+      const tryPlay = () => loopVid.play().catch(err => { if (err.name === 'NotAllowedError') useImage(); });
+      loopVid.addEventListener('playing', () => {
+        clearTimeout(waiting);
+        loopVid.hidden = false; if (still) still.hidden = true;
         heroEl.classList.add('loop-on');
-        loopVid.play().catch(() => {});
-      }, { once: true });
+      });
+      loopVid.muted = true; loopVid.autoplay = true;
       loopVid.src = wide ? 'media/hero-loop.mp4' : 'media/hero-loop-m.mp4'; loopVid.load();
+      tryPlay();
+      waiting = setTimeout(useImage, 2500);
+      addEventListener('touchstart', () => { if (loopVid.paused && !heroEl.classList.contains('playing')) tryPlay(); }, { once: true, passive: true });
       new IntersectionObserver(es => es.forEach(en => {                // rest the loop when the hero is off screen or the trailer is playing
         if (heroEl.classList.contains('playing')) return;
-        en.isIntersecting ? loopVid.play().catch(() => {}) : loopVid.pause();
+        en.isIntersecting ? tryPlay() : loopVid.pause();
       })).observe(heroEl);
     })();
 
