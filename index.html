@@ -1066,7 +1066,8 @@
 
     // the hero's silent loop: only on landscape screens, only if the visitor hasn't asked for less motion or less data
     (function () {
-      const wide = matchMedia('(min-width: 761px) and (min-aspect-ratio: 1/1)').matches;
+      const shape = matchMedia('(min-width: 761px) and (min-aspect-ratio: 1/1)');
+      let wide = shape.matches;
       // the loop plays even with Reduce Motion on (director's call); data saver still gets the still
       if ((navigator.connection && navigator.connection.saveData) || !loopVid) return;
       // some phone browsers refuse to autoplay video (Low Power Mode, strict browser settings):
@@ -1088,9 +1089,16 @@
         heroEl.classList.add('loop-on');
       });
       loopVid.muted = true; loopVid.autoplay = true;
-      loopVid.src = wide ? 'media/hero-loop.mp4' : 'media/hero-loop-m.mp4'; loopVid.load();
-      tryPlay();
-      waiting = setTimeout(useImage, 2500);
+      // each window shape has its own cut, so swap when a resize or rotation crosses between them
+      const loadCut = () => {
+        clearTimeout(waiting); started = false;
+        if (still) { still.onload = null; still.hidden = true; still.removeAttribute('src'); }
+        loopVid.hidden = false;
+        loopVid.src = wide ? 'media/hero-loop.mp4' : 'media/hero-loop-m.mp4'; loopVid.load();
+        if (!heroEl.classList.contains('playing')) { tryPlay(); waiting = setTimeout(useImage, 2500); }
+      };
+      loadCut();
+      shape.addEventListener('change', () => { wide = shape.matches; heroEl.classList.remove('loop-on'); loadCut(); });
       addEventListener('touchstart', () => { if (loopVid.paused && !heroEl.classList.contains('playing')) tryPlay(); }, { once: true, passive: true });
       new IntersectionObserver(es => es.forEach(en => {                // rest the loop when the hero is off screen or the trailer is playing
         if (heroEl.classList.contains('playing')) return;
